@@ -2,3 +2,7 @@
 db.url=jdbc:mysql://localhost:3308/cursus?allowPublicKeyRetrieval=true&useSSL=false
 db.usuario=cursus
 db.password=cursus
+
+# Asistente IA: servidor de Ollama y modelo (descárgalo antes con: ollama pull llama3.2)
+ia.url=http://localhost:11434
+ia.modelo=llama3.2
