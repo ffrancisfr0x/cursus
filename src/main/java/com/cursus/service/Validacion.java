@@ -95,4 +95,18 @@ public class Validacion {
 
         longitud(url, campo, 255);
     }
+
+    /**
+     * Comprueba que un correo electrónico opcional tiene un formato razonable (texto@dominio.ext).
+     *
+     * @param email correo ya limpio, o {@code null}
+     * @param campo nombre del campo, para el mensaje
+     * @throws IllegalArgumentException si no tiene el formato correcto
+     */
+    public static void email(String email, String campo) {
+        if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new IllegalArgumentException("El campo " + campo + " no es un correo válido, por ejemplo ana@empresa.com.");
+        }
+        longitud(email, campo, 150);
+    }
 }
