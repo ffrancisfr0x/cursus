@@ -9,7 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import java.sql.SQLException;
+import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
 
 /**
@@ -34,8 +34,6 @@ public class FormularioOfertaController {
     @FXML
     private TextArea txtDescripcion;
     @FXML
-    private TextArea txtNotas;
-    @FXML
     private Label lblError;
     private Oferta oferta;
     private boolean guardado;
@@ -51,7 +49,7 @@ public class FormularioOfertaController {
         Campos.formatoFecha(dpFecha);
         try {
             cbEmpresa.getItems().setAll(Servicios.empresas().listar());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -80,14 +78,14 @@ public class FormularioOfertaController {
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
             return;
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
             return;
         }
         lblTitulo.setText("Editar candidatura #" + id);
         txtTitulo.setText(oferta.getTitulo());
         for (Empresa empresa : cbEmpresa.getItems()) {
-            if (empresa.getId() == oferta.getEmpresa().getId()) {
+            if (empresa.getId().equals(oferta.getEmpresa().getId())) {
                 cbEmpresa.setValue(empresa);
             }
         }
@@ -96,7 +94,6 @@ public class FormularioOfertaController {
         txtSalario.setText(oferta.getSalario() == null ? "" : String.format("%.0f", oferta.getSalario()));
         txtEnlace.setText(oferta.getEnlace());
         txtDescripcion.setText(oferta.getDescripcion());
-        txtNotas.setText(oferta.getNotas());
     }
 
     /**
@@ -121,13 +118,12 @@ public class FormularioOfertaController {
             oferta.setSalario(Campos.leerNumero(txtSalario, "salario"));
             oferta.setEnlace(txtEnlace.getText());
             oferta.setDescripcion(txtDescripcion.getText());
-            oferta.setNotas(txtNotas.getText());
             Servicios.ofertas().guardar(oferta);
             guardado = true;
             cerrar();
         } catch (IllegalArgumentException e) {
             lblError.setText(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }

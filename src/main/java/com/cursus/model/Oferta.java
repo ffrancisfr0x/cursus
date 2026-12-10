@@ -1,187 +1,181 @@
 package com.cursus.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Representa una oferta de empleo registrada en el sistema.
+ * Candidatura a una oferta de empleo. Entidad mapeada a la tabla OFERTA.
+ * <p>
+ * Desde la v3.0 las notas ya no son un texto: son una colección de {@link Nota}.
  */
-public class Oferta {
+@Entity
+@Table(name = "oferta")
+public class Oferta implements Serializable {
 
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    /** Empresa que ofrece el puesto (clave ajena id_empresa). */
+    @ManyToOne
+    @JoinColumn(name = "id_empresa", nullable = false)
     private Empresa empresa;
+
+    @Column(name = "titulo", nullable = false, length = 150)
     private String titulo;
+
+    @Column(name = "descripcion")
     private String descripcion;
-    private Estado estado;
-    private LocalDate fechaPostulacion;
-    private String enlace;
-    private Double salario;
-    private String notas;
 
     /**
-     * Crea una oferta sin inicializar sus atributos.
+     * Se guarda como texto en minúsculas («pendiente»…), igual que en la tabla.
+     * getEstado y setEstado lo convierten al enum {@link Estado}.
+     */
+    @Column(name = "estado", nullable = false, length = 20)
+    private String estado;
+
+    @Column(name = "fechaPostulacion", nullable = false)
+    private LocalDate fechaPostulacion;
+
+    @Column(name = "enlace", length = 255)
+    private String enlace;
+
+    @Column(name = "salario")
+    private Double salario;
+
+    /** Entrevistas de la candidatura. Se guardan y se borran con ella (cascada). */
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL)
+    private List<Entrevista> entrevistas = new ArrayList<>();
+
+    /** Notas de la candidatura. Se guardan y se borran con ella. */
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL)
+    private List<Nota> notas = new ArrayList<>();
+
+    /**
+     * Constructor vacío: lo necesita Hibernate y lo usan los formularios.
      */
     public Oferta() {
     }
 
     /**
-     * Obtiene el identificador de la oferta.
+     * Añade una nota a la candidatura y enlaza los dos lados de la relación.
      *
-     * @return identificador de la oferta
+     * @param nota nota nueva
      */
-    public int getId() {
+    public void agregarNota(Nota nota) {
+        nota.setOferta(this);
+        notas.add(nota);
+    }
+
+    /** @return el identificador, o {@code null} si todavía no está guardada */
+    public Integer getId() {
         return id;
     }
 
-    /**
-     * Establece el identificador de la oferta.
-     *
-     * @param id identificador de la oferta
-     */
-    public void setId(int id) {
+    /** @param id nuevo identificador */
+    public void setId(Integer id) {
         this.id = id;
     }
 
-    /**
-     * Obtiene la empresa asociada a la oferta.
-     *
-     * @return empresa de la oferta
-     */
+    /** @return la empresa que ofrece el puesto */
     public Empresa getEmpresa() {
         return empresa;
     }
 
-    /**
-     * Establece la empresa asociada a la oferta.
-     *
-     * @param empresa empresa de la oferta
-     */
+    /** @param empresa empresa que ofrece el puesto */
     public void setEmpresa(Empresa empresa) {
         this.empresa = empresa;
     }
 
-    /**
-     * Obtiene el título de la oferta.
-     *
-     * @return título de la oferta
-     */
+    /** @return el puesto al que se opta */
     public String getTitulo() {
         return titulo;
     }
 
-    /**
-     * Establece el título de la oferta.
-     *
-     * @param titulo título de la oferta
-     */
+    /** @param titulo puesto al que se opta */
     public void setTitulo(String titulo) {
         this.titulo = titulo;
     }
 
-    /**
-     * Obtiene la descripción de la oferta.
-     *
-     * @return descripción de la oferta
-     */
+    /** @return la descripción de la oferta, o {@code null} */
     public String getDescripcion() {
         return descripcion;
     }
 
-    /**
-     * Establece la descripción de la oferta.
-     *
-     * @param descripcion descripción de la oferta
-     */
+    /** @param descripcion descripción de la oferta */
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
 
-    /**
-     * Obtiene el estado actual de la candidatura.
-     *
-     * @return estado de la candidatura
-     */
+    /** @return el estado del proceso de selección */
     public Estado getEstado() {
-        return estado;
+        return estado == null ? null : Estado.desdeTexto(estado);
     }
 
-    /**
-     * Establece el estado actual de la candidatura.
-     *
-     * @param estado estado de la candidatura
-     */
+    /** @param estado nuevo estado */
     public void setEstado(Estado estado) {
-        this.estado = estado;
+        this.estado = estado == null ? null : estado.toString();
     }
 
-    /**
-     * Obtiene la fecha en la que se realizó la postulación.
-     *
-     * @return fecha de postulación
-     */
+    /** @return la fecha en la que se envió la candidatura */
     public LocalDate getFechaPostulacion() {
         return fechaPostulacion;
     }
 
-    /**
-     * Establece la fecha de postulación.
-     *
-     * @param fechaPostulacion fecha de postulación
-     */
+    /** @param fechaPostulacion fecha en la que se envió la candidatura */
     public void setFechaPostulacion(LocalDate fechaPostulacion) {
         this.fechaPostulacion = fechaPostulacion;
     }
 
-    /**
-     * Obtiene el enlace a la oferta de empleo.
-     *
-     * @return URL de la oferta
-     */
+    /** @return el enlace a la oferta, o {@code null} */
     public String getEnlace() {
         return enlace;
     }
 
-    /**
-     * Establece el enlace a la oferta de empleo.
-     *
-     * @param enlace URL de la oferta
-     */
+    /** @param enlace enlace a la oferta */
     public void setEnlace(String enlace) {
         this.enlace = enlace;
     }
 
-    /**
-     * Obtiene el salario asociado a la oferta.
-     *
-     * @return salario ofertado o null si no está especificado
-     */
+    /** @return el salario ofrecido, o {@code null} si no se conoce */
     public Double getSalario() {
         return salario;
     }
 
-    /**
-     * Establece el salario asociado a la oferta.
-     *
-     * @param salario salario ofertado
-     */
+    /** @param salario salario ofrecido, o {@code null} */
     public void setSalario(Double salario) {
         this.salario = salario;
     }
 
     /**
-     * Obtiene las notas relacionadas con la oferta.
+     * Entrevistas de la candidatura. Colección LAZY: la interfaz no la usa,
+     * pide las entrevistas al servicio con {@code listarPorOferta}.
      *
-     * @return notas de seguimiento
+     * @return las entrevistas
      */
-    public String getNotas() {
-        return notas;
+    public List<Entrevista> getEntrevistas() {
+        return entrevistas;
     }
 
     /**
-     * Establece las notas relacionadas con la oferta.
+     * Notas de la candidatura. Colección LAZY, como {@link #getEntrevistas()}.
      *
-     * @param notas notas de seguimiento
+     * @return las notas
      */
-    public void setNotas(String notas) {
-        this.notas = notas;
+    public List<Nota> getNotas() {
+        return notas;
     }
 }

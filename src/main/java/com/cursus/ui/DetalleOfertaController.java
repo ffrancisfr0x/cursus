@@ -2,6 +2,7 @@ package com.cursus.ui;
 
 import com.cursus.model.Entrevista;
 import com.cursus.model.Oferta;
+import jakarta.persistence.PersistenceException;
 import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -12,7 +13,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TitledPane;
 import javafx.scene.control.cell.PropertyValueFactory;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -36,8 +36,6 @@ public class DetalleOfertaController {
     private Label lblEnlace;
     @FXML
     private Label lblDescripcion;
-    @FXML
-    private Label lblNotas;
     @FXML
     private Label lblEmpresa;
     @FXML
@@ -102,7 +100,7 @@ public class DetalleOfertaController {
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
             volver();
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -123,7 +121,6 @@ public class DetalleOfertaController {
         lblSalario.setText(Campos.salario(oferta.getSalario()));
         lblEnlace.setText(Campos.texto(oferta.getEnlace()));
         lblDescripcion.setText(Campos.texto(oferta.getDescripcion()));
-        lblNotas.setText(Campos.texto(oferta.getNotas()));
 
         lblEmpresa.setText(oferta.getEmpresa().getNombre());
         lblSector.setText(Campos.texto(oferta.getEmpresa().getSector()));
@@ -170,7 +167,7 @@ public class DetalleOfertaController {
             volver();
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -182,7 +179,7 @@ public class DetalleOfertaController {
     @FXML
     private void nuevaEntrevista() {
         FormularioEntrevistaController formulario = Navegador.abrirDialogo("formulario-entrevista.fxml",
-                "Nueva entrevista", (FormularioEntrevistaController c) -> c.nueva(oferta.getId()));
+                "Nueva entrevista", (FormularioEntrevistaController c) -> c.nueva(oferta));
 
         if (formulario.isGuardado()) {
             cargar(oferta.getId());
@@ -221,7 +218,7 @@ public class DetalleOfertaController {
             cargar(oferta.getId());
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }

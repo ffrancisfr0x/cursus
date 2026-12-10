@@ -1,5 +1,6 @@
 package com.cursus.ui;
 import com.cursus.model.Empresa;
+import jakarta.persistence.PersistenceException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -9,7 +10,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -88,7 +88,7 @@ public class EmpresasController {
             List<Empresa> empresas = Servicios.empresas().listar();
             tabla.getItems().setAll(empresas);
             lblTotal.setText(empresas.size() + " empresa(s)");
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -149,7 +149,7 @@ public class EmpresasController {
             mensaje("Empresa «" + datos.getNombre() + "» guardada.", false);
         } catch (IllegalArgumentException e) {
             mensaje(e.getMessage(), true);
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -173,7 +173,7 @@ public class EmpresasController {
             mensaje("Empresa borrada junto con " + ofertas + " candidatura(s).", false);
         } catch (IllegalArgumentException e) {
             mensaje(e.getMessage(), true);
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }

@@ -1,12 +1,13 @@
 package com.cursus.ui;
 import com.cursus.model.Entrevista;
+import com.cursus.model.Oferta;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
-import java.sql.SQLException;
+import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
 
 /**
@@ -44,11 +45,11 @@ public class FormularioEntrevistaController {
      * Prepara el formulario para crear una entrevista nueva asociada a una
      * candidatura, con la fecha de hoy y el resultado «pendiente» por defecto.
      *
-     * @param idOferta identificador de la candidatura a la que pertenece la entrevista
+     * @param oferta candidatura a la que pertenece la entrevista
      */
-    public void nueva(int idOferta) {
+    public void nueva(Oferta oferta) {
         entrevista = new Entrevista();
-        entrevista.setIdOferta(idOferta);
+        entrevista.setOferta(oferta);
         lblTitulo.setText("Nueva entrevista");
         dpFecha.setValue(LocalDate.now());
         cbResultado.setValue("pendiente");
@@ -93,7 +94,7 @@ public class FormularioEntrevistaController {
             cerrar();
         } catch (IllegalArgumentException e) {
             lblError.setText(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }

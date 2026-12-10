@@ -1,166 +1,85 @@
 package com.cursus.service;
 
 import com.cursus.dao.EntrevistaDAO;
-import com.cursus.dao.OfertaDAO;
-import com.cursus.db.ConexionBD;
 import com.cursus.model.Entrevista;
-import com.cursus.model.Estado;
-import com.cursus.model.Oferta;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Servicio encargado de gestionar las entrevistas asociadas a las
- * candidaturas y aplicar las reglas de negocio correspondientes.
+ * Lógica de las entrevistas de una candidatura.
  */
 public class EntrevistaService {
 
-    private final ConexionBD conexion;
     private final EntrevistaDAO entrevistaDAO;
-    private final OfertaDAO ofertaDAO;
 
     /**
-     * Crea una instancia del servicio con las dependencias necesarias.
+     * Crea el servicio.
      *
-     * @param conexion gestor de conexiones a la base de datos
-     * @param entrevistaDAO acceso a datos de entrevistas
-     * @param ofertaDAO acceso a datos de ofertas
+     * @param entrevistaDAO acceso a las entrevistas
      */
-    public EntrevistaService(
-            ConexionBD conexion,
-            EntrevistaDAO entrevistaDAO,
-            OfertaDAO ofertaDAO) {
-
-        this.conexion = conexion;
+    public EntrevistaService(EntrevistaDAO entrevistaDAO) {
         this.entrevistaDAO = entrevistaDAO;
-        this.ofertaDAO = ofertaDAO;
     }
 
     /**
-     * Obtiene todas las entrevistas asociadas a una oferta.
+     * Devuelve el historial de entrevistas de una candidatura (HU-15).
      *
-     * @param idOferta identificador de la oferta
-     * @return lista de entrevistas de la oferta
-     * @throws SQLException si se produce un error de acceso a datos
+     * @param idOferta identificador de la candidatura
+     * @return lista de entrevistas
      */
-    public List<Entrevista> listarPorOferta(int idOferta)
-            throws SQLException {
-
-        try (Connection con = conexion.obtener()) {
-            return entrevistaDAO.listarPorOferta(con, idOferta);
-        }
+    public List<Entrevista> listarPorOferta(int idOferta) {
+        return entrevistaDAO.listarPorOferta(idOferta);
     }
 
     /**
-     * Inserta o actualiza una entrevista después de validar sus datos.
-     * Cuando se crea una nueva entrevista para una candidatura pendiente,
-     * el estado de la oferta pasa automáticamente a entrevista.
+     * Guarda una entrevista: si no tiene ID la crea y, si no, la actualiza.
+     * <p>
+     * Al crear una entrevista de una candidatura «pendiente», la candidatura pasa a «entrevista».
+     * El DAO guarda la entrevista y cambia el estado en una sola transacción.
      *
-     * @param entrevista entrevista a guardar
-     * @throws SQLException si se produce un error de acceso a datos
-     * @throws IllegalArgumentException si los datos no son válidos o la
-     *                                  oferta asociada no existe
+     * @param entrevista entrevista con los datos del formulario (y su oferta, si es nueva)
+     * @throws IllegalArgumentException si algún dato no es válido o la candidatura no existe
      */
-    public void guardar(Entrevista entrevista)
-            throws SQLException {
-
+    public void guardar(Entrevista entrevista) {
         validar(entrevista);
-
-        try (Connection con = conexion.obtener()) {
-
-            if (entrevista.getId() != 0) {
-
-                if (entrevistaDAO.actualizar(con, entrevista) == 0) {
-                    throw new IllegalArgumentException(
-                            "No existe ninguna entrevista con el ID "
-                                    + entrevista.getId() + ".");
-                }
-
-                return;
-            }
-
-            con.setAutoCommit(false);
-
-            try {
-
-                Oferta oferta =
-                        ofertaDAO.buscarPorId(con, entrevista.getIdOferta());
-
-                if (oferta == null) {
-                    throw new IllegalArgumentException(
-                            "No existe la candidatura de esta entrevista.");
-                }
-
-                entrevistaDAO.insertar(con, entrevista);
-
-                if (oferta.getEstado() == Estado.PENDIENTE) {
-                    ofertaDAO.cambiarEstado(
-                            con,
-                            oferta.getId(),
-                            Estado.ENTREVISTA);
-                }
-
-                con.commit();
-
-            } catch (SQLException | RuntimeException e) {
-
-                con.rollback();
-                throw e;
-            }
+        if (entrevista.getId() == null) {
+            entrevistaDAO.insertar(entrevista);
+        } else if (!entrevistaDAO.actualizar(entrevista)) {
+            throw new IllegalArgumentException("No existe ninguna entrevista con el ID " + entrevista.getId() + ".");
         }
     }
 
     /**
-     * Elimina una entrevista a partir de su identificador.
+     * Borra una entrevista.
      *
-     * @param id identificador de la entrevista
-     * @throws SQLException si se produce un error de acceso a datos
-     * @throws IllegalArgumentException si la entrevista no existe
+     * @param id identificador
+     * @throws IllegalArgumentException si no existe
      */
-    public void borrar(int id)
-            throws SQLException {
-
-        try (Connection con = conexion.obtener()) {
-
-            if (entrevistaDAO.borrar(con, id) == 0) {
-                throw new IllegalArgumentException(
-                        "No existe ninguna entrevista con el ID "
-                                + id + ".");
-            }
+    public void borrar(int id) {
+        if (!entrevistaDAO.borrar(id)) {
+            throw new IllegalArgumentException("No existe ninguna entrevista con el ID " + id + ".");
         }
     }
 
     /**
-     * Comprueba que los datos de la entrevista sean válidos antes de
-     * realizar operaciones de persistencia.
+     * Comprueba los datos de una entrevista.
      *
-     * @param entrevista entrevista a validar
+     * @param entrevista entrevista del formulario
      * @throws IllegalArgumentException si algún dato no es válido
      */
     private void validar(Entrevista entrevista) {
-
-        entrevista.setNotas(
-                Validacion.limpiar(entrevista.getNotas()));
-
+        entrevista.setNotas(Validacion.limpiar(entrevista.getNotas()));
+        if (entrevista.getId() == null && entrevista.getOferta() == null) {
+            throw new IllegalArgumentException("Falta la candidatura de la entrevista.");
+        }
         if (entrevista.getFecha() == null) {
-            throw new IllegalArgumentException(
-                    "La fecha de la entrevista es obligatoria.");
+            throw new IllegalArgumentException("La fecha de la entrevista es obligatoria.");
         }
-
-        if (!Entrevista.TIPOS.contains(
-                entrevista.getTipo())) {
-
-            throw new IllegalArgumentException(
-                    "Elige un tipo de entrevista.");
+        if (!Entrevista.TIPOS.contains(entrevista.getTipo())) {
+            throw new IllegalArgumentException("Elige un tipo de entrevista.");
         }
-
-        if (!Entrevista.RESULTADOS.contains(
-                entrevista.getResultado())) {
-
-            throw new IllegalArgumentException(
-                    "Elige un resultado.");
+        if (!Entrevista.RESULTADOS.contains(entrevista.getResultado())) {
+            throw new IllegalArgumentException("Elige un resultado.");
         }
     }
 }

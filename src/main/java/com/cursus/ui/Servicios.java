@@ -2,7 +2,7 @@ package com.cursus.ui;
 import com.cursus.dao.EmpresaDAO;
 import com.cursus.dao.EntrevistaDAO;
 import com.cursus.dao.OfertaDAO;
-import com.cursus.db.ConexionBD;
+import com.cursus.db.HibernateUtil;
 import com.cursus.service.EmpresaService;
 import com.cursus.service.EntrevistaService;
 import com.cursus.service.OfertaService;
@@ -23,19 +23,23 @@ public final class Servicios {
     }
 
     /**
-     * Crea los DAO y los servicios de candidaturas, empresas y entrevistas a
-     * partir de la conexión indicada. Debe llamarse una vez al arrancar la
-     * aplicación, antes de usar los métodos de acceso.
-     *
-     * @param conexion acceso a la base de datos que usarán los servicios
+     * Crea los DAO y los servicios de candidaturas, empresas y entrevistas.
+     * Los DAO usan la SessionFactory de {@link HibernateUtil}. Debe llamarse
+     * una vez al arrancar la aplicación, antes de usar los métodos de acceso.
      */
-    public static void iniciar(ConexionBD conexion) {
-        EmpresaDAO empresaDAO = new EmpresaDAO();
-        OfertaDAO ofertaDAO = new OfertaDAO();
-        EntrevistaDAO entrevistaDAO = new EntrevistaDAO();
-        ofertas = new OfertaService(conexion, ofertaDAO, empresaDAO, entrevistaDAO);
-        empresas = new EmpresaService(conexion, empresaDAO, ofertaDAO, entrevistaDAO);
-        entrevistas = new EntrevistaService(conexion, entrevistaDAO, ofertaDAO);
+    public static void iniciar() {
+        ofertas = new OfertaService(new OfertaDAO());
+        empresas = new EmpresaService(new EmpresaDAO());
+        entrevistas = new EntrevistaService(new EntrevistaDAO());
+    }
+
+    /**
+     * Cierra la SessionFactory (y con ella las conexiones). Se llama al cerrar la aplicación.
+     */
+    public static void cerrar() {
+        if (ofertas != null) { // si no se llegó a iniciar, no hay nada que cerrar
+            HibernateUtil.getSessionFactory().close();
+        }
     }
 
     /**

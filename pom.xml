@@ -5,20 +5,26 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.cursus</groupId>
     <artifactId>cursus</artifactId>
-    <version>2.0</version>
+    <version>3.0</version>
     <properties>
         <maven.compiler.release>27</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.5</javafx.version>
     </properties>
     <dependencies>
-        <!-- Driver JDBC de MySQL -->
+        <!-- Hibernate: ORM (hibernate.cfg.xml, SessionFactory, Session y HQL) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>6.6.4.Final</version>
+        </dependency>
+        <!-- Driver JDBC de MySQL: Hibernate lo usa por debajo -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>9.1.0</version>
         </dependency>
-        <!-- JavaFX: controles y FXML -->
+        <!-- JavaFX: controles (incluye BarChart) y FXML -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
@@ -28,6 +34,13 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+        <!-- Byte Buddy: lo usan Hibernate (en ejecución) y Mockito (en pruebas).
+             Sin <scope>: si fuera "test", Hibernate no lo encontraría al ejecutar la aplicación. -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>1.17.8</version>
         </dependency>
         <!-- Pruebas -->
         <dependency>
@@ -43,22 +56,31 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <version>2.3.232</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.bytebuddy</groupId>
-            <artifactId>byte-buddy</artifactId>
-            <version>1.17.8</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>net.bytebuddy</groupId>
             <artifactId>byte-buddy-agent</artifactId>
             <version>1.17.8</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Pruebas con Maven (mvn test). Byte Buddy aún no reconoce Java 27 como versión
+                 estable: el modo experimental le deja trabajar con él. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

@@ -82,14 +82,6 @@
                         <TextArea fx:id="txtDescripcion" prefRowCount="3" wrapText="true"/>
                     </children>
                 </VBox>
-
-                <!-- Fila 5: Notas (2 columnas) -->
-                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2">
-                    <children>
-                        <Label text="Notas" styleClass="etiqueta"/>
-                        <TextArea fx:id="txtNotas" prefRowCount="2" wrapText="true"/>
-                    </children>
-                </VBox>
             </children>
         </GridPane>
 

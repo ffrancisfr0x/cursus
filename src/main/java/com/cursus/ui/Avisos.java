@@ -4,7 +4,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 
-import java.sql.SQLException;
+import jakarta.persistence.PersistenceException;
 
 /**
  * Clase de utilidad para mostrar cuadros de diálogo al usuario
@@ -37,13 +37,27 @@ public final class Avisos {
     }
 
     /**
-     * Muestra un error de acceso a la base de datos, incluyendo el
-     * mensaje original de la excepción.
+     * Muestra un error de acceso a la base de datos sin cerrar la aplicación.
      *
-     * @param e excepción SQL que se ha producido
+     * @param e excepción de Hibernate que se ha producido
      */
-    public static void errorBD(SQLException e) {
-        error("No se ha podido acceder a la base de datos.\n\n" + e.getMessage());
+    public static void errorBD(PersistenceException e) {
+        error("No se ha podido acceder a la base de datos.\n\n" + causa(e));
+    }
+
+    /**
+     * Devuelve el mensaje del error original, que suele ser el más claro
+     * (Hibernate envuelve los errores de MySQL en varias excepciones).
+     *
+     * @param e excepción
+     * @return el mensaje de la causa más profunda
+     */
+    public static String causa(Throwable e) {
+        Throwable raiz = e;
+        while (raiz.getCause() != null && raiz.getCause() != raiz) {
+            raiz = raiz.getCause();
+        }
+        return raiz.getMessage() == null ? raiz.toString() : raiz.getMessage();
     }
 
     /**

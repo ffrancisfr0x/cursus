@@ -1,142 +1,114 @@
 package com.cursus.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Representa una entrevista asociada a una oferta de empleo.
+ * Entrevista de una candidatura. Entidad mapeada a la tabla ENTREVISTA.
  */
-public class Entrevista {
+@Entity
+@Table(name = "entrevista")
+public class Entrevista implements Serializable {
 
-    /**
-     * Tipos de entrevista admitidos por la aplicación.
-     */
-    public static final List<String> TIPOS =
-            List.of("telefónica", "técnica", "presencial", "online");
+    /** Tipos de entrevista permitidos. */
+    public static final List<String> TIPOS = List.of("telefónica", "técnica", "presencial", "online");
 
-    /**
-     * Posibles resultados de una entrevista.
-     */
-    public static final List<String> RESULTADOS =
-            List.of("pendiente", "positivo", "negativo");
+    /** Resultados de entrevista permitidos. */
+    public static final List<String> RESULTADOS = List.of("pendiente", "positivo", "negativo");
 
-    private int id;
-    private int idOferta;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    /** Candidatura a la que pertenece (clave ajena id_oferta). */
+    @ManyToOne
+    @JoinColumn(name = "id_oferta", nullable = false)
+    private Oferta oferta;
+
+    @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
+
+    @Column(name = "tipo", nullable = false, length = 20)
     private String tipo;
+
+    @Column(name = "notas")
     private String notas;
+
+    @Column(name = "resultado", nullable = false, length = 20)
     private String resultado;
 
     /**
-     * Crea una entrevista sin inicializar sus atributos.
+     * Constructor vacío: lo necesita Hibernate y lo usan los formularios.
      */
     public Entrevista() {
     }
 
-    /**
-     * Obtiene el identificador de la entrevista.
-     *
-     * @return identificador de la entrevista
-     */
-    public int getId() {
+    /** @return el identificador, o {@code null} si todavía no está guardada */
+    public Integer getId() {
         return id;
     }
 
-    /**
-     * Establece el identificador de la entrevista.
-     *
-     * @param id identificador de la entrevista
-     */
-    public void setId(int id) {
+    /** @param id nuevo identificador */
+    public void setId(Integer id) {
         this.id = id;
     }
 
-    /**
-     * Obtiene el identificador de la oferta asociada.
-     *
-     * @return identificador de la oferta
-     */
-    public int getIdOferta() {
-        return idOferta;
+    /** @return la candidatura a la que pertenece */
+    public Oferta getOferta() {
+        return oferta;
     }
 
-    /**
-     * Establece el identificador de la oferta asociada.
-     *
-     * @param idOferta identificador de la oferta
-     */
-    public void setIdOferta(int idOferta) {
-        this.idOferta = idOferta;
+    /** @param oferta candidatura a la que pertenece */
+    public void setOferta(Oferta oferta) {
+        this.oferta = oferta;
     }
 
-    /**
-     * Obtiene la fecha programada para la entrevista.
-     *
-     * @return fecha de la entrevista
-     */
+    /** @return la fecha de la entrevista */
     public LocalDate getFecha() {
         return fecha;
     }
 
-    /**
-     * Establece la fecha programada para la entrevista.
-     *
-     * @param fecha fecha de la entrevista
-     */
+    /** @param fecha fecha de la entrevista */
     public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
-    /**
-     * Obtiene el tipo de entrevista.
-     *
-     * @return tipo de entrevista
-     */
+    /** @return el tipo: telefónica, técnica, presencial u online */
     public String getTipo() {
         return tipo;
     }
 
-    /**
-     * Establece el tipo de entrevista.
-     *
-     * @param tipo tipo de entrevista
-     */
+    /** @param tipo tipo de entrevista */
     public void setTipo(String tipo) {
         this.tipo = tipo;
     }
 
-    /**
-     * Obtiene las notas registradas sobre la entrevista.
-     *
-     * @return notas de la entrevista
-     */
+    /** @return las notas, o {@code null} */
     public String getNotas() {
         return notas;
     }
 
-    /**
-     * Establece las notas de la entrevista.
-     *
-     * @param notas observaciones o comentarios de la entrevista
-     */
+    /** @param notas notas sobre la entrevista */
     public void setNotas(String notas) {
         this.notas = notas;
     }
 
-    /**
-     * Obtiene el resultado de la entrevista.
-     *
-     * @return resultado de la entrevista
-     */
+    /** @return el resultado: pendiente, positivo o negativo */
     public String getResultado() {
         return resultado;
     }
 
-    /**
-     * Establece el resultado de la entrevista.
-     *
-     * @param resultado resultado de la entrevista
-     */
+    /** @param resultado resultado de la entrevista */
     public void setResultado(String resultado) {
         this.resultado = resultado;
     }
