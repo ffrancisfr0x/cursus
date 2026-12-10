@@ -3,6 +3,7 @@ package com.cursus.ui;
 import com.cursus.model.Estado;
 import com.cursus.model.FiltroOferta;
 import com.cursus.model.Oferta;
+import jakarta.persistence.PersistenceException;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -20,7 +21,6 @@ import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -184,7 +184,7 @@ public class OfertasController {
             lblTotal.setText(ofertas.size() + " candidatura(s)");
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -218,7 +218,7 @@ public class OfertasController {
             oferta.setEstado(estado);
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
         tabla.refresh();
@@ -280,7 +280,7 @@ public class OfertasController {
             buscar();
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }
@@ -318,7 +318,7 @@ public class OfertasController {
             buscar();
         } catch (IllegalArgumentException | IOException e) {
             Avisos.error(e.getMessage());
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
     }

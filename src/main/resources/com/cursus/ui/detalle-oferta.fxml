@@ -65,9 +65,6 @@
 
                                         <Label text="Descripción" styleClass="etiqueta" GridPane.rowIndex="3" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
                                         <Label fx:id="lblDescripcion" text="—" styleClass="valor" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-
-                                        <Label text="Notas" styleClass="etiqueta" GridPane.rowIndex="4" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
-                                        <Label fx:id="lblNotas" text="—" styleClass="valor" wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                                     </children>
                                 </GridPane>
                             </children>

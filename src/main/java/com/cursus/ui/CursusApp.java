@@ -1,6 +1,7 @@
 package com.cursus.ui;
 
-import com.cursus.db.ConexionBD;
+import com.cursus.db.HibernateUtil;
+import jakarta.persistence.PersistenceException;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -8,7 +9,6 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 /**
  * Clase principal de la aplicación JavaFX. Lee la configuración, comprueba
@@ -27,16 +27,18 @@ public class CursusApp extends Application {
     @Override
     public void start(Stage ventana) throws IOException {
         try {
-            ConexionBD conexion = ConexionBD.desdeArchivo("config.properties");
-            conexion.obtener().close(); // comprueba que se puede conectar antes de abrir la ventana
-            Servicios.iniciar(conexion);
+            HibernateUtil.leerConfiguracion(HibernateUtil.CONFIGURACION);
+            // Crea la SessionFactory y lanza una consulta: así sabemos que MySQL responde
+            HibernateUtil.comprobarConexion();
+            Servicios.iniciar();
         } catch (IOException e) {
             Avisos.error("No se puede leer config.properties.\n"
                     + "Copia config.properties.example como config.properties y pon tus datos de MySQL.");
             Platform.exit();
             return;
-        } catch (SQLException e) {
-            Avisos.error("No se puede conectar con MySQL. Comprueba que está arrancado y los datos de config.properties.\n\n" + e.getMessage());
+        } catch (ExceptionInInitializerError | PersistenceException e) {
+            Avisos.error("No se puede conectar con MySQL. Comprueba que está arrancado y los datos de config.properties.\n\n"
+                    + Avisos.causa(e));
             Platform.exit();
             return;
         }
@@ -47,5 +49,13 @@ public class CursusApp extends Application {
         ventana.setMinWidth(1100);
         ventana.setMinHeight(700);
         ventana.show();
+    }
+
+    /**
+     * Se ejecuta al cerrar la ventana: cierra la SessionFactory de Hibernate.
+     */
+    @Override
+    public void stop() {
+        Servicios.cerrar();
     }
 }
