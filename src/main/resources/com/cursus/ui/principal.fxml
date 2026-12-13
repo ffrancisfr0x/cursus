@@ -20,10 +20,19 @@
                 <VBox.margin><Insets bottom="24.0"/></VBox.margin>
             </HBox>
 
-            <Button fx:id="btnCandidaturas" text="Candidaturas" onAction="#mostrarCandidaturas" maxWidth="Infinity" styleClass="menu-opcion"/>
-            <Button fx:id="btnEmpresas" text="Empresas" onAction="#mostrarEmpresas" maxWidth="Infinity" styleClass="menu-opcion"/>
-            <Button fx:id="btnContactos" text="Contactos" onAction="#mostrarContactos" maxWidth="Infinity" styleClass="menu-opcion"/>
-            <Button fx:id="btnEstadisticas" text="Estadísticas" onAction="#mostrarEstadisticas" maxWidth="Infinity" styleClass="menu-opcion"/>
+            <!-- El guion bajo marca el atajo de teclado: Alt+C, Alt+E, Alt+O, Alt+S -->
+            <Button fx:id="btnCandidaturas" text="_Candidaturas" mnemonicParsing="true"
+                    onAction="#mostrarCandidaturas" accessibleText="Ir a candidaturas (Alt+C)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnEmpresas" text="_Empresas" mnemonicParsing="true"
+                    onAction="#mostrarEmpresas" accessibleText="Ir a empresas (Alt+E)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnContactos" text="C_ontactos" mnemonicParsing="true"
+                    onAction="#mostrarContactos" accessibleText="Ir a contactos (Alt+O)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnEstadisticas" text="E_stadísticas" mnemonicParsing="true"
+                    onAction="#mostrarEstadisticas" accessibleText="Ir a estadísticas (Alt+S)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
 
             <Region VBox.vgrow="ALWAYS"/>
 

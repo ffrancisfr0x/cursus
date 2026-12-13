@@ -283,3 +283,21 @@
 .chart-vertical-grid-lines, .chart-alternative-row-fill { -fx-stroke: transparent; -fx-fill: transparent; }
 .chart-horizontal-grid-lines { -fx-stroke: #e1e7ee; }
 .axis { -fx-tick-label-fill: #6b7788; }
+
+.boton-ia:hover { -fx-background-color: linear-gradient(to right, #6b47c9, #2a4d8f); }
+
+
+.texto-carta { -fx-font-family: "Georgia", serif; -fx-font-size: 14px; }
+
+
+.fila-pendiente .table-cell.columna-estado  { -fx-text-fill: #9a6200; -fx-font-weight: bold; }
+.fila-entrevista .table-cell.columna-estado { -fx-text-fill: #5a38b0; -fx-font-weight: bold; }
+.fila-aceptado .table-cell.columna-estado   { -fx-text-fill: #1f7a3a; -fx-font-weight: bold; }
+.fila-rechazado .table-cell.columna-estado  { -fx-text-fill: #b3261e; -fx-font-weight: bold; }
+
+.button:focus-visible, .toggle-button:focus-visible, .tab:focus-visible {
+    -fx-border-color: #f5b400;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+}
+.table-view:focused { -fx-border-color: #1e3a6e; -fx-border-width: 2; }

@@ -51,7 +51,7 @@
                     <Label text="Por estado" styleClass="titulo-seccion"/>
                     <TableView fx:id="tablaEstados" prefHeight="200.0">
                         <columns>
-                            <TableColumn fx:id="colEstado" text="Estado"/>
+                            <TableColumn fx:id="colEstado" text="Estado" styleClass="columna-estado"/>
                             <TableColumn fx:id="colCantidad" text="Candidaturas"/>
                             <TableColumn fx:id="colPorcentaje" text="Porcentaje"/>
                         </columns>
