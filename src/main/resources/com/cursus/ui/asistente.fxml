@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" prefWidth="660.0" prefHeight="500.0" styleClass="contenido" stylesheets="@estilos.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.cursus.ui.AsistenteController">
+    <padding><Insets top="20.0" right="22.0" bottom="18.0" left="22.0"/></padding>
+
+    <Label text="Carta de presentación" styleClass="titulo-seccion"/>
+    <Label fx:id="lblCandidatura" text="Puesto · Empresa" styleClass="subtitulo"/>
+
+    <HBox fx:id="panelEspera" alignment="CENTER_LEFT" spacing="10.0">
+        <ProgressIndicator fx:id="indicador" prefWidth="22.0" prefHeight="22.0" accessibleText="Generando la carta"/>
+        <Label fx:id="lblEstado" text="Generando la carta con el modelo local… puede tardar un poco." wrapText="true" HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <TextArea fx:id="txtCarta" wrapText="true" VBox.vgrow="ALWAYS" styleClass="texto-carta"
+              promptText="Aquí aparecerá la carta. Puedes retocarla antes de copiarla."
+              accessibleText="Texto de la carta de presentación"/>
+
+    <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <Label text="Revisa la carta y completa los datos entre corchetes." styleClass="subtitulo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnRegenerar" text="_Regenerar" mnemonicParsing="true" onAction="#regenerar" styleClass="boton-secundario" minWidth="-Infinity"/>
+        <Button fx:id="btnCopiar" text="_Copiar" mnemonicParsing="true" onAction="#copiar" styleClass="boton-primario" minWidth="-Infinity"/>
+        <Button text="Cerrar" onAction="#cerrar" cancelButton="true" styleClass="boton-secundario" minWidth="-Infinity"/>
+    </HBox>
+</VBox>
