@@ -264,3 +264,22 @@
 .table-row-cell:selected,
 .table-row-cell:odd:selected { -fx-background-color: #e8ecf2, #d6e4fa; }
 .table-cell { -fx-border-color: transparent #e8ecf2 transparent transparent; }
+
+
+.indicador { -fx-spacing: 6; }
+.indicador-valor {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a6e;
+}
+
+.chart { -fx-padding: 4 0 0 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.default-color0.chart-bar {
+    -fx-bar-fill: #1e3a6e;
+    -fx-background-color: #1e3a6e;
+    -fx-background-radius: 4 4 0 0;
+}
+.chart-vertical-grid-lines, .chart-alternative-row-fill { -fx-stroke: transparent; -fx-fill: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: #e1e7ee; }
+.axis { -fx-tick-label-fill: #6b7788; }

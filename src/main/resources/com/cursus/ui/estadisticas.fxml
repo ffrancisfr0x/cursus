@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="contenido" stylesheets="@estilos.css"
+            prefWidth="950.0" prefHeight="720.0"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cursus.ui.EstadisticasController">
+    <content>
+        <VBox spacing="16.0" styleClass="contenido">
+            <padding><Insets top="28.0" right="32.0" bottom="24.0" left="32.0"/></padding>
+
+            <HBox alignment="CENTER_LEFT">
+                <VBox spacing="2.0">
+                    <Label text="Estadísticas" styleClass="titulo"/>
+                    <Label text="Resumen de tu búsqueda de empleo" styleClass="subtitulo"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="_Actualizar" mnemonicParsing="true" onAction="#actualizar" styleClass="boton-secundario"/>
+            </HBox>
+
+            <!-- Indicadores -->
+            <HBox spacing="16.0">
+                <VBox styleClass="tarjeta, indicador" prefWidth="160.0" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                    <Label text="Candidaturas" styleClass="etiqueta"/>
+                    <Label fx:id="lblTotal" text="0" styleClass="indicador-valor"/>
+                </VBox>
+                <VBox styleClass="tarjeta, indicador" prefWidth="240.0" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                    <Label text="Porcentaje de éxito (aceptadas / total)" styleClass="etiqueta"/>
+                    <Label fx:id="lblExito" text="0 %" styleClass="indicador-valor"/>
+                </VBox>
+                <VBox styleClass="tarjeta, indicador" prefWidth="200.0" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                    <Label text="Empresas con candidaturas" styleClass="etiqueta"/>
+                    <Label fx:id="lblEmpresas" text="0" styleClass="indicador-valor"/>
+                </VBox>
+            </HBox>
+
+            <!-- Por empresa y por estado -->
+            <HBox spacing="16.0">
+                <VBox spacing="8.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+                    <Label text="Candidaturas por empresa" styleClass="titulo-seccion"/>
+                    <BarChart fx:id="graficoEmpresas" animated="false" legendVisible="false" prefHeight="240.0">
+                        <xAxis><CategoryAxis side="BOTTOM" animated="false"/></xAxis>
+                        <yAxis><NumberAxis side="LEFT" animated="false" minorTickVisible="false"/></yAxis>
+                    </BarChart>
+                </VBox>
+                <VBox spacing="8.0" styleClass="tarjeta" minWidth="300.0" prefWidth="300.0">
+                    <Label text="Por estado" styleClass="titulo-seccion"/>
+                    <TableView fx:id="tablaEstados" prefHeight="200.0">
+                        <columns>
+                            <TableColumn fx:id="colEstado" text="Estado"/>
+                            <TableColumn fx:id="colCantidad" text="Candidaturas"/>
+                            <TableColumn fx:id="colPorcentaje" text="Porcentaje"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <placeholder><Label text="Sin datos."/></placeholder>
+                    </TableView>
+                </VBox>
+            </HBox>
+
+            <!-- Por mes -->
+            <VBox spacing="8.0" styleClass="tarjeta">
+                <Label text="Candidaturas por mes de postulación" styleClass="titulo-seccion"/>
+                <BarChart fx:id="graficoMeses" animated="false" legendVisible="false" prefHeight="260.0">
+                    <xAxis><CategoryAxis side="BOTTOM" animated="false"/></xAxis>
+                    <yAxis><NumberAxis side="LEFT" animated="false" minorTickVisible="false"/></yAxis>
+                </BarChart>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>
