@@ -177,7 +177,7 @@ public class DetalleOfertaController {
     }
     @FXML
     private void abrirAsistente() {
-        Navegador.abrirDialogo("asistente-ia.fxml", "Asistente IA · Carta de presentación",
+        Navegador.abrirDialogo("asistente.fxml", "Asistente IA · Carta de presentación",
                 (AsistenteController c) -> c.generar(oferta, notas, entrevistas));
     }
     @FXML
