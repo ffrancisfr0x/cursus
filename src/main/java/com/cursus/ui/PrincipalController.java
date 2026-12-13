@@ -3,6 +3,7 @@ package com.cursus.ui;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import java.util.List;
 
 /**
  * Controlador de la ventana principal. Gestiona el menú de navegación entre las
@@ -16,6 +17,13 @@ public class PrincipalController {
     private Button btnCandidaturas;
     @FXML
     private Button btnEmpresas;
+    @FXML
+    private Button btnContactos;
+    @FXML
+    private Button btnEstadisticas;
+
+
+
 
     /**
      * Inicializa la ventana: registra el panel principal en el navegador y
@@ -51,8 +59,25 @@ public class PrincipalController {
      * @param activo botón del menú que corresponde a la pantalla mostrada
      */
     private void marcarActivo(Button activo) {
-        btnCandidaturas.getStyleClass().remove("activo");
-        btnEmpresas.getStyleClass().remove("activo");
+        for (Button boton : List.of(btnCandidaturas, btnEmpresas, btnContactos, btnEstadisticas)) {
+             boton.getStyleClass().remove("activo");
+             }
+
         activo.getStyleClass().add("activo");
     }
+
+    @FXML
+    private void mostrarContactos() {
+        marcarActivo(btnContactos);
+        Navegador.mostrar("contactos.fxml");
+    }
+
+    @FXML
+    private void mostrarEstadisticas() {
+         marcarActivo(btnEstadisticas);
+         Navegador.mostrar("estadisticas.fxml");
+         }
+
+
+
 }

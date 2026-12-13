@@ -1,24 +1,29 @@
 package com.cursus;
-
 import com.cursus.ui.CursusApp;
 import javafx.application.Application;
 
+
 /**
- * Punto de entrada de Cursus. Arranca la aplicación JavaFX.
+ * Punto de entrada de la aplicación Cursus.
  * <p>
- * Es una clase aparte de {@link CursusApp} para que el {@code .jar} empaquetado
- * se pueda ejecutar con {@code java -jar} sin configurar módulos de JavaFX.
+ * Es una clase independiente de {@link CursusApp} para poder ejecutar la aplicación
+ * desde el jar empaquetado.
+ *
+ * @author Antonio Tienda Díaz
+ * @version 3.0
  */
 public class Main {
 
     /**
-     * Arranca la aplicación.
+     * Activa el modo experimental de Byte Buddy (necesario para que Hibernate funcione
+     * con Java 27) y arranca la interfaz JavaFX.
      *
-     * @param args argumentos de la línea de comandos (no se usan)
+     * @param args argumentos de la línea de órdenes, que se pasan a JavaFX
      */
+
+
     public static void main(String[] args) {
-        // Hibernate usa Byte Buddy, que aún no reconoce Java 27 como versión estable.
-        // Hay que activarlo antes de que se cargue ninguna clase de Hibernate.
+
         System.setProperty("net.bytebuddy.experimental", "true");
         Application.launch(CursusApp.class, args);
     }

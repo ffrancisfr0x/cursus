@@ -9,36 +9,34 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 
-<BorderPane fx:id="raiz" prefHeight="720.0" prefWidth="1180.0"
-            stylesheets="@estilos.css"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane fx:id="raiz" prefHeight="720.0" prefWidth="1180.0" stylesheets="@estilos.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cursus.ui.PrincipalController">
     <left>
-        <VBox prefWidth="240.0" minWidth="240.0" maxWidth="240.0" styleClass="menu">
-            <children>
-                <HBox alignment="CENTER_LEFT" spacing="6.0">
-                    <children>
-                        <Label text="Cursus" styleClass="logo-texto"/>
-                        <Circle radius="4.0" styleClass="logo-punto"/>
-                    </children>
-                    <VBox.margin>
-                        <Insets bottom="24.0"/>
-                    </VBox.margin>
-                </HBox>
+        <VBox prefWidth="230.0" minWidth="230.0" maxWidth="230.0" styleClass="menu">
+            <HBox alignment="CENTER_LEFT" spacing="6.0">
+                <Label text="Cursus" styleClass="logo-texto"/>
+                <Circle radius="4.0" styleClass="logo-punto"/>
+                <VBox.margin><Insets bottom="24.0"/></VBox.margin>
+            </HBox>
 
-                <Button fx:id="btnCandidaturas" text="Candidaturas"
-                        onAction="#mostrarCandidaturas"
-                        maxWidth="Infinity" styleClass="menu-opcion"/>
-                <Button fx:id="btnEmpresas" text="Empresas"
-                        onAction="#mostrarEmpresas"
-                        maxWidth="Infinity" styleClass="menu-opcion"/>
+            <!-- El guion bajo marca el atajo de teclado: Alt+C, Alt+E, Alt+O, Alt+S -->
+            <Button fx:id="btnCandidaturas" text="_Candidaturas" mnemonicParsing="true"
+                    onAction="#mostrarCandidaturas" accessibleText="Ir a candidaturas (Alt+C)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnEmpresas" text="_Empresas" mnemonicParsing="true"
+                    onAction="#mostrarEmpresas" accessibleText="Ir a empresas (Alt+E)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnContactos" text="C_ontactos" mnemonicParsing="true"
+                    onAction="#mostrarContactos" accessibleText="Ir a contactos (Alt+O)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
+            <Button fx:id="btnEstadisticas" text="E_stadísticas" mnemonicParsing="true"
+                    onAction="#mostrarEstadisticas" accessibleText="Ir a estadísticas (Alt+S)"
+                    maxWidth="Infinity" styleClass="menu-opcion"/>
 
-                <Region VBox.vgrow="ALWAYS"/>
+            <Region VBox.vgrow="ALWAYS"/>
 
-                <Label text="v2.0 · Francis Romero Flores y Antonio Tienda Díaz"
-                       wrapText="true" styleClass="menu-pie"/>
-            </children>
+            <Label text="v3.0 · Francis Romero Flores y Antonio Tienda Díaz" wrapText="true" styleClass="menu-pie"/>
         </VBox>
     </left>
 </BorderPane>

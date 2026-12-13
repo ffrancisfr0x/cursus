@@ -217,3 +217,88 @@ Desarrollo de Interfaces (parte visual de HU-09 a HU-13)
 - Validación de los formularios.
 - Gestión de empresas.
 - Javadoc de su parte.
+
+
+## v3.0 · Hibernate, estadísticas y asistente IA
+
+### Cómo ejecutarlo
+
+Necesitas IntelliJ IDEA, el JDK 27, Docker Desktop y Ollama.
+
+1. **Arranca MySQL.** En la carpeta del proyecto:
+   ```
+   docker compose up -d
+   ```
+   Si ya tenías la base de datos de la v2.0, recréala para cargar el esquema nuevo (**borra los datos**):
+   ```
+   docker compose down -v
+   docker compose up -d
+   ```
+2. **Conexión.** Los datos están en `config.properties`. Si usas otro MySQL, cambia ahí la URL, el usuario y la contraseña.
+3. **Arranca Ollama** (apartado siguiente).
+4. **Abre el proyecto** en IntelliJ y ejecuta la clase `com.cursus.Main`.
+5. En **Candidaturas**, pulsa **Importar CSV** y elige [`data/candidaturas-prueba.csv`](data/candidaturas-prueba.csv).
+
+### Cómo arrancar Ollama
+
+1. Instala Ollama desde https://ollama.com
+2. Descarga el modelo (solo la primera vez): `ollama pull llama3.2`
+3. Abre la aplicación Ollama o ejecuta `ollama serve`. Si dice que el puerto está en uso, ya está arrancado.
+
+### Generar el .jar
+
+```
+mvn package
+java -jar target/cursus-3.0-completo.jar
+```
+
+### Novedades
+
+- Acceso a datos con **Hibernate** en lugar de JDBC.
+- Detalle de la candidatura con pestañas de entrevistas, notas y contactos de la empresa.
+- Gestión de contactos con búsqueda.
+- Panel de estadísticas con gráficos por empresa, estado y mes.
+- Asistente IA que redacta cartas de presentación con un modelo local.
+- Atajos de teclado en el menú: `Alt+C`, `Alt+E`, `Alt+O` y `Alt+S`.
+- Jar ejecutable con todas las dependencias.
+
+### Base de datos
+
+```
+EMPRESA    (id, nombre, sector, web, fechaRegistro)
+OFERTA     (id, id_empresa → EMPRESA, titulo, descripcion, estado, fechaPostulacion, enlace, salario)
+ENTREVISTA (id, id_oferta → OFERTA, fecha, tipo, notas, resultado)
+NOTA       (id, id_oferta → OFERTA, contenido, fecha)
+CONTACTO   (id, nombre, email, telefono, id_empresa → EMPRESA, puesto, fechaContacto, notas)
+```
+
+### Quién ha hecho qué
+
+#### Francis Romero Flores
+Acceso a Datos
+
+- `pom.xml`, `hibernate.cfg.xml` y `HibernateUtil`.
+- `schema.sql` v3 (tablas `nota` y `contacto`).
+- Entidades JPA: `Empresa`, `Oferta`, `Entrevista`, `Nota` y `Contacto`.
+- DAO con `Session`, transacciones y HQL.
+- Servicios con validaciones y CRUD de notas y contactos.
+- Importación del CSV con notas.
+- Estadísticas con HQL.
+- Pruebas con Mockito y H2.
+- `AsistenteService` con Ollama4j.
+- Javadoc de su parte.
+
+#### Antonio Tienda Díaz
+Interfaz
+
+- Adaptación de los controladores a Hibernate (`PersistenceException`).
+- `ObservableList` y *bindings* en los controladores.
+- Detalle con pestañas: entrevistas, notas y contactos.
+- Pantalla de contactos con Scene Builder.
+- Pantalla de estadísticas con `BarChart`.
+- Menú ampliado, estilos y accesibilidad.
+- Diálogo del asistente IA.
+- Empaquetado y README.
+- Javadoc de su parte.
+
+---

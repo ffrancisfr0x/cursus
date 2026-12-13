@@ -3,7 +3,10 @@ package com.cursus.ui;
 import com.cursus.model.Estado;
 import com.cursus.model.FiltroOferta;
 import com.cursus.model.Oferta;
+import javafx.beans.binding.Bindings;
 import jakarta.persistence.PersistenceException;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -18,6 +21,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.FileChooser;
+import javafx.scene.input.KeyCode;
+
 
 import java.io.File;
 import java.io.IOException;
@@ -69,6 +74,10 @@ public class OfertasController {
     @FXML
     private Button btnBorrar;
 
+
+    private final ObservableList<Oferta> ofertas = FXCollections.observableArrayList();
+
+
     /**
      * Inicializa la pantalla: rellena la lista de estados, configura el formato
      * de las fechas, enlaza las columnas con las propiedades de la candidatura,
@@ -80,6 +89,13 @@ public class OfertasController {
         cbEstado.getItems().setAll(Estado.values());
         Campos.formatoFecha(dpDesde);
         Campos.formatoFecha(dpHasta);
+        tabla.setItems(ofertas);
+        lblTotal.textProperty().bind(Bindings.size(ofertas).asString("%d candidatura(s)"));
+        tabla.setOnKeyPressed(evento -> {
+             if (evento.getCode() == KeyCode.ENTER && tabla.getSelectionModel().getSelectedItem() != null) {
+                 verDetalle();
+                 }
+             });
 
         // IMPORTANTE: sin esto la tabla no deja editar y el desplegable de estado nunca aparece.
         tabla.setEditable(true);
@@ -179,9 +195,9 @@ public class OfertasController {
             filtro.setFechaDesde(dpDesde.getValue());
             filtro.setFechaHasta(dpHasta.getValue());
 
-            List<Oferta> ofertas = Servicios.ofertas().buscar(filtro);
-            tabla.getItems().setAll(ofertas);
-            lblTotal.setText(ofertas.size() + " candidatura(s)");
+
+            ofertas.setAll(Servicios.ofertas().buscar(filtro));
+
         } catch (IllegalArgumentException e) {
             Avisos.error(e.getMessage());
         } catch (PersistenceException e) {

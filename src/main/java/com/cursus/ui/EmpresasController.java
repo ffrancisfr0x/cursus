@@ -3,6 +3,10 @@ import com.cursus.model.Empresa;
 import jakarta.persistence.PersistenceException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import jakarta.persistence.PersistenceException;
+import javafx.beans.binding.Bindings;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -11,7 +15,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.time.LocalDate;
-import java.util.List;
+
 
 /**
  * Controlador de la pantalla de empresas. Muestra el listado en una tabla y
@@ -42,6 +46,7 @@ public class EmpresasController {
     private Label lblMensaje;
     @FXML
     private Button btnBorrar;
+    private final ObservableList<Empresa> empresas = FXCollections.observableArrayList();
     private Empresa actual;
 
     /**
@@ -51,6 +56,8 @@ public class EmpresasController {
      */
     @FXML
     private void initialize() {
+        tabla.setItems(empresas);
+         lblTotal.textProperty().bind(Bindings.size(empresas).asString("%d empresa(s)"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colSector.setCellValueFactory(new PropertyValueFactory<>("sector"));
         colWeb.setCellValueFactory(new PropertyValueFactory<>("web"));
@@ -85,9 +92,7 @@ public class EmpresasController {
      */
     private void cargar() {
         try {
-            List<Empresa> empresas = Servicios.empresas().listar();
-            tabla.getItems().setAll(empresas);
-            lblTotal.setText(empresas.size() + " empresa(s)");
+            empresas.setAll(Servicios.empresas().listar());
         } catch (PersistenceException e) {
             Avisos.errorBD(e);
         }
@@ -162,7 +167,8 @@ public class EmpresasController {
     @FXML
     private void borrar() {
         String pregunta = "¿Borrar la empresa «" + actual.getNombre()
-                + "»?\nTambién se borrarán todas sus candidaturas y sus entrevistas.";
+                + "»?\nTambién se borrarán todas sus candidaturas, con sus entrevistas y notas."
+                + "\nSus contactos se quedarán sin empresa.";
         if (!Avisos.confirmar(pregunta, "Borrar")) {
             return;
         }
