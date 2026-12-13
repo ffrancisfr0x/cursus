@@ -19,6 +19,16 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.time.LocalDate;
+
+/**
+ * Controlador de la pantalla de detalle de una candidatura.
+ * <p>
+ * Muestra los datos de la oferta y de la empresa y, en pestañas, sus entrevistas,
+ * sus notas y los contactos de la empresa.
+ *
+ * @author Antonio Tienda Díaz
+ * @version 3.0
+ */
 public class DetalleOfertaController {
     @FXML
     private Label lblTitulo;
@@ -86,17 +96,25 @@ public class DetalleOfertaController {
     private TableColumn<Contacto, String> colEmailContacto;
     @FXML
     private TableColumn<Contacto, String> colTelefonoContacto;
+    /** Entrevistas de la candidatura. */
     private final ObservableList<Entrevista> entrevistas = FXCollections.observableArrayList();
+    /** Notas de la candidatura. */
     private final ObservableList<Nota> notas = FXCollections.observableArrayList();
+    /** Contactos de la empresa de la candidatura. */
     private final ObservableList<Contacto> contactos = FXCollections.observableArrayList();
+    /** Candidatura que se está mostrando. */
     private Oferta oferta;
+    /** Nota que se está creando o editando. */
     private Nota notaActual;
+
+
+    /** Configura las tablas, las pestañas, los botones y el formulario de notas. */
     @FXML
     private void initialize() {
         tablaEntrevistas.setItems(entrevistas);
         tablaNotas.setItems(notas);
         tablaContactos.setItems(contactos);
-        tabEntrevistas.setText("Entrevistas (" + tablaEntrevistas.getItems().size() + ")");
+        tabEntrevistas.textProperty().bind(Bindings.size(entrevistas).asString("Entrevistas (%d)"));
         tabNotas.textProperty().bind(Bindings.size(notas).asString("Notas (%d)"));
         tabContactos.textProperty().bind(Bindings.size(contactos).asString("Contactos en la empresa (%d)"));
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
@@ -122,6 +140,14 @@ public class DetalleOfertaController {
         });
         nuevaNota();
     }
+
+
+    /**
+     * Carga la candidatura indicada con sus entrevistas, notas y contactos.
+     * Si no se puede cargar, avisa del error.
+     *
+     * @param idOferta identificador de la candidatura
+     */
     public void cargar(int idOferta) {
         try {
             oferta = Servicios.ofertas().ver(idOferta);
@@ -136,6 +162,8 @@ public class DetalleOfertaController {
             Avisos.errorBD(e);
         }
     }
+
+    /** Escribe en las etiquetas los datos de la oferta y de su empresa. */
     private void mostrarDatos() {
         lblTitulo.setText(oferta.getTitulo());
         lblSubtitulo.setText(oferta.getEmpresa().getNombre() + " · Candidatura #" + oferta.getId());
@@ -149,10 +177,16 @@ public class DetalleOfertaController {
         lblSector.setText(Campos.texto(oferta.getEmpresa().getSector()));
         lblWeb.setText(Campos.texto(oferta.getEmpresa().getWeb()));
     }
+
+
+    /** Vuelve al listado de candidaturas. */
     @FXML
     private void volver() {
         Navegador.mostrar("ofertas.fxml");
     }
+
+
+    /** Abre el formulario de edición y recarga el detalle si se guardan cambios. */
     @FXML
     private void editar() {
         FormularioOfertaController formulario = Navegador.abrirDialogo("formulario-oferta.fxml",
@@ -161,6 +195,10 @@ public class DetalleOfertaController {
             cargar(oferta.getId());
         }
     }
+
+
+
+    /** Borra la candidatura, previa confirmación, y vuelve al listado. */
     @FXML
     private void borrar() {
         if (!Avisos.confirmar("¿Borrar esta candidatura con sus entrevistas y notas?", "Borrar")) {
@@ -175,11 +213,17 @@ public class DetalleOfertaController {
             Avisos.errorBD(e);
         }
     }
+
+
+    /** Abre el asistente IA para generar la carta de presentación. */
     @FXML
     private void abrirAsistente() {
         Navegador.abrirDialogo("asistente.fxml", "Asistente IA · Carta de presentación",
                 (AsistenteController c) -> c.generar(oferta, notas, entrevistas));
     }
+
+
+    /** Abre el formulario para añadir una entrevista. */
     @FXML
     private void nuevaEntrevista() {
         FormularioEntrevistaController formulario = Navegador.abrirDialogo("formulario-entrevista.fxml",
@@ -188,6 +232,8 @@ public class DetalleOfertaController {
             cargar(oferta.getId());
         }
     }
+
+    /** Abre el formulario para editar la entrevista seleccionada. */
     @FXML
     private void editarEntrevista() {
         Entrevista entrevista = tablaEntrevistas.getSelectionModel().getSelectedItem();
@@ -197,6 +243,9 @@ public class DetalleOfertaController {
             cargar(oferta.getId());
         }
     }
+
+
+    /** Borra la entrevista seleccionada, previa confirmación. */
     @FXML
     private void borrarEntrevista() {
         Entrevista entrevista = tablaEntrevistas.getSelectionModel().getSelectedItem();
@@ -213,6 +262,10 @@ public class DetalleOfertaController {
             Avisos.errorBD(e);
         }
     }
+
+
+
+    /** Vacía el formulario de notas para escribir una nueva. */
     @FXML
     private void nuevaNota() {
         tablaNotas.getSelectionModel().clearSelection();
@@ -223,6 +276,13 @@ public class DetalleOfertaController {
         lblErrorNota.setText("");
         btnBorrarNota.setDisable(true);
     }
+
+
+    /**
+     * Muestra una nota en el formulario para editarla.
+     *
+     * @param nota nota seleccionada en la tabla
+     */
     private void mostrarNota(Nota nota) {
         notaActual = nota;
         lblFormNota.setText("Editar nota");
@@ -231,6 +291,9 @@ public class DetalleOfertaController {
         lblErrorNota.setText("");
         btnBorrarNota.setDisable(false);
     }
+
+
+    /** Valida y guarda la nota del formulario, y actualiza la tabla. */
     @FXML
     private void guardarNota() {
         if (!Campos.requerido(txtNota)) {
@@ -249,6 +312,9 @@ public class DetalleOfertaController {
             Avisos.errorBD(e);
         }
     }
+
+
+    /** Borra la nota seleccionada, previa confirmación. */
     @FXML
     private void borrarNota() {
         if (!Avisos.confirmar("¿Borrar esta nota?", "Borrar")) {
@@ -264,6 +330,14 @@ public class DetalleOfertaController {
             Avisos.errorBD(e);
         }
     }
+
+
+    /**
+     * Crea una celda de tabla que muestra las fechas con el formato de la aplicación.
+     *
+     * @param <T> tipo de las filas de la tabla
+     * @return la celda creada
+     */
     private static <T> TableCell<T, LocalDate> celdaFecha() {
         return new TableCell<>() {
             @Override

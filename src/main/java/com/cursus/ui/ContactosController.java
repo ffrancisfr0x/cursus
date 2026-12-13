@@ -19,6 +19,13 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.time.LocalDate;
+
+/**
+ * Controlador de la pantalla de contactos: lista, búsqueda, alta, edición y borrado.
+ *
+ * @author Antonio Tienda Díaz
+ * @version 3.0
+ */
 public class ContactosController {
     @FXML
     private Label lblTotal;
@@ -56,9 +63,17 @@ public class ContactosController {
     private Label lblMensaje;
     @FXML
     private Button btnBorrar;
+    /** Todos los contactos cargados de la base de datos. */
     private final ObservableList<Contacto> contactos = FXCollections.observableArrayList();
+    /** Vista filtrada de los contactos según el texto de búsqueda. */
     private final FilteredList<Contacto> filtrados = new FilteredList<>(contactos);
+    /** Contacto que se está creando o editando. */
     private Contacto actual;
+
+    /**
+     * Configura la tabla, el contador y la búsqueda, carga los datos y deja el
+     * formulario listo para un contacto nuevo.
+     */
     @FXML
     private void initialize() {
         tabla.setItems(filtrados);
@@ -89,6 +104,8 @@ public class ContactosController {
         cargar();
         nuevo();
     }
+
+    /** Carga desde la base de datos los contactos y las empresas del desplegable. */
     private void cargar() {
         try {
             contactos.setAll(Servicios.contactos().listar());
@@ -97,6 +114,15 @@ public class ContactosController {
             Avisos.errorBD(e);
         }
     }
+
+    /**
+     * Comprueba si un contacto coincide con la búsqueda por nombre, empresa o puesto,
+     * sin distinguir mayúsculas.
+     *
+     * @param contacto contacto que se comprueba
+     * @param texto    texto buscado
+     * @return {@code true} si coincide o si el texto está vacío
+     */
     private boolean coincide(Contacto contacto, String texto) {
         if (texto == null || texto.isBlank()) {
             return true;
@@ -106,6 +132,8 @@ public class ContactosController {
         return (contacto.getNombre() + " " + empresa + " " + Campos.texto(contacto.getPuesto()))
                 .toLowerCase().contains(buscado);
     }
+
+    /** Vacía el formulario para dar de alta un contacto nuevo. */
     @FXML
     private void nuevo() {
         tabla.getSelectionModel().clearSelection();
@@ -122,6 +150,13 @@ public class ContactosController {
         mensaje("", false);
         txtNombre.requestFocus();
     }
+
+
+    /**
+     * Rellena el formulario con los datos de un contacto para editarlo.
+     *
+     * @param contacto contacto seleccionado en la tabla
+     */
     private void mostrarEnFormulario(Contacto contacto) {
         actual = contacto;
         lblFormulario.setText("Editar contacto");
@@ -141,6 +176,8 @@ public class ContactosController {
         btnBorrar.setDisable(false);
         mensaje("", false);
     }
+
+    /** Valida el formulario y guarda el contacto, sea nuevo o editado. */
     @FXML
     private void guardar() {
         if (!Campos.requerido(txtNombre)) {
@@ -167,6 +204,8 @@ public class ContactosController {
             Avisos.errorBD(e);
         }
     }
+
+    /** Borra el contacto seleccionado, previa confirmación. */
     @FXML
     private void borrar() {
         if (!Avisos.confirmar("¿Borrar el contacto «" + actual.getNombre() + "»?", "Borrar")) {
@@ -183,6 +222,13 @@ public class ContactosController {
             Avisos.errorBD(e);
         }
     }
+
+    /**
+     * Muestra un mensaje debajo del formulario.
+     *
+     * @param texto texto del mensaje
+     * @param error {@code true} para mostrarlo con estilo de error
+     */
     private void mensaje(String texto, boolean error) {
         lblMensaje.setText(texto);
         lblMensaje.getStyleClass().setAll("label", error ? "texto-error" : "texto-ok");

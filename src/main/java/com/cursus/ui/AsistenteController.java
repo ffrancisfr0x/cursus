@@ -14,6 +14,17 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import java.util.List;
+
+
+/**
+ * Controlador del diálogo del asistente IA, que genera una carta de presentación
+ * para una candidatura.
+ * <p>
+ * La generación se ejecuta en un hilo aparte para no bloquear la interfaz.
+ *
+ * @author Antonio Tienda Díaz
+ * @version 3.0
+ */
 public class AsistenteController {
     @FXML
     private Label lblCandidatura;
@@ -29,9 +40,23 @@ public class AsistenteController {
     private Button btnRegenerar;
     @FXML
     private Button btnCopiar;
+
+
+
+    /** Candidatura para la que se escribe la carta. */
     private Oferta oferta;
+    /** Copia de las notas de la candidatura. */
     private List<Nota> notas;
+    /** Copia de las entrevistas de la candidatura. */
     private List<Entrevista> entrevistas;
+
+    /**
+     * Recibe los datos de la candidatura y empieza a generar la carta.
+     *
+     * @param oferta      candidatura elegida
+     * @param notas       notas de la candidatura
+     * @param entrevistas entrevistas de la candidatura
+     */
     public void generar(Oferta oferta, List<Nota> notas, List<Entrevista> entrevistas) {
         this.oferta = oferta;
         this.notas = List.copyOf(notas);
@@ -39,6 +64,12 @@ public class AsistenteController {
         lblCandidatura.setText(oferta.getTitulo() + " · " + oferta.getEmpresa().getNombre());
         lanzar();
     }
+
+
+    /**
+     * Lanza en segundo plano la tarea que pide la carta al asistente y actualiza
+     * la ventana según el resultado.
+     */
     private void lanzar() {
         Task<String> tarea = new Task<>() {
             @Override
@@ -71,11 +102,16 @@ public class AsistenteController {
         hilo.setDaemon(true); // no impide cerrar la aplicación
         hilo.start();
     }
+
+    /** Borra la carta actual y genera otra. */
     @FXML
     private void regenerar() {
         txtCarta.clear();
         lanzar();
     }
+
+
+    /** Copia la carta al portapapeles y muestra un mensaje de confirmación. */
     @FXML
     private void copiar() {
         ClipboardContent contenido = new ClipboardContent();
@@ -86,6 +122,8 @@ public class AsistenteController {
         panelEspera.setVisible(true);
         panelEspera.setManaged(true);
     }
+
+    /** Cierra el diálogo. */
     @FXML
     private void cerrar() {
         ((Stage) txtCarta.getScene().getWindow()).close();
