@@ -55,4 +55,14 @@ public class PrincipalController {
         btnEmpresas.getStyleClass().remove("activo");
         activo.getStyleClass().add("activo");
     }
+
+    @FXML
+    private void mostrarContactos() {
+
+    }
+
+    @FXML
+    private void mostrarEstadisticas() {
+
+    }
 }
