@@ -9,12 +9,17 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Properties;
+
+
 
 /**
  * Clase principal de la aplicación JavaFX. Lee la configuración, comprueba
  * la conexión con la base de datos y abre la ventana principal de Cursus.
  */
 public class CursusApp extends Application {
+
+
 
     /**
      * Arranca la aplicación. Antes de abrir la ventana comprueba que existe
@@ -27,10 +32,10 @@ public class CursusApp extends Application {
     @Override
     public void start(Stage ventana) throws IOException {
         try {
-            HibernateUtil.leerConfiguracion(HibernateUtil.CONFIGURACION);
-            // Crea la SessionFactory y lanza una consulta: así sabemos que MySQL responde
+            Properties config = HibernateUtil.leerConfiguracion(HibernateUtil.CONFIGURACION);
+
             HibernateUtil.comprobarConexion();
-            Servicios.iniciar();
+            Servicios.iniciar(config);
         } catch (IOException e) {
             Avisos.error("No se puede leer config.properties.\n"
                     + "Copia config.properties.example como config.properties y pon tus datos de MySQL.");
